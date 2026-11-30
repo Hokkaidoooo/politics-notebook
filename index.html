@@ -99,6 +99,7 @@ h1,h2,h3,p,figure{margin:0}
 .step-detail .cue{grid-column:1;justify-self:start}.step-detail summary>svg{grid-column:2;grid-row:1/3;width:15px;height:15px;color:var(--muted)}
 .step-detail[open] summary>svg{transform:rotate(180deg)}.supplements{display:flex;flex-wrap:wrap;gap:9px;margin-top:3px}.supplements a{font-size:12px}
 .reading-side{border-left:1px solid var(--line);padding-left:22px}
+.reading-side > :only-child{grid-column:1/-1}
 .note-title{display:flex;align-items:center;gap:7px;color:var(--green);margin:0 0 13px}
 .note-title svg{width:17px;height:17px}.note-title h2{font-size:16px}
 .pair-def{margin:0}.pair-def>div{padding:12px 0;border-bottom:1px dashed #cfd8cf}.pair-def>div:first-child{padding-top:0}.pair-def>div:last-child{border-bottom:none;padding-bottom:0}
@@ -107,11 +108,9 @@ h1,h2,h3,p,figure{margin:0}
 .sheet-preview{display:block;border:1px solid #cfd7ce;border-radius:4px;overflow:hidden;background:white;max-width:295px;text-decoration:none}
 .sheet-preview img{width:100%;aspect-ratio:2.6;object-fit:cover;object-position:top;display:block;opacity:.92}
 .sheet-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;margin-top:6px}.sheet-caption svg{width:13px}
-.official-reading{border-top:1px solid var(--line);margin-top:12px;padding-top:9px;font-size:13px;color:var(--muted)}
-.official-reading summary,.extra-reading summary{cursor:pointer;color:var(--green)}
 .authority-links{display:grid;gap:6px;margin-top:7px}.authority-links a{font-size:12px;line-height:1.65;color:var(--muted);overflow-wrap:anywhere}.authority-links svg{width:12px;height:12px}
 .extra-reading{margin-top:14px;padding:10px 13px;border-left:3px solid #90a5b3;background:#edf2f5}
-.extra-reading summary{font-size:14px;color:#304959}.extra-reading summary span{font-size:12px;font-weight:700;margin-right:9px}
+.extra-reading summary{cursor:pointer;font-size:14px;color:#304959}.extra-reading summary span{font-size:12px;font-weight:700;margin-right:9px}
 .extra-reading p{font-size:14px;margin-top:8px;line-height:1.8}
 .correction{background:#fcf4de;color:#674d1f;border-left:3px solid #cba34c;padding:7px 10px;font-size:13px;line-height:1.72;margin-top:9px;overflow-wrap:anywhere}
 .correction strong{font-size:12px;margin-right:5px}.correction a{color:#674d1f;font-size:12px;white-space:nowrap;margin-left:6px}.correction svg{width:12px;height:12px;vertical-align:-1px}
@@ -1179,7 +1178,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }
 .project-foot a{display:inline-flex;align-items:center;gap:3px;min-height:32px;color:var(--green);font-weight:650;text-underline-offset:3px}
 .project-foot a svg{width:13px;height:13px}
-.source-reading .authority-links a{font-size:14px;text-underline-offset:3px;line-height:1.8}
 @media(max-width:760px){.project-foot{padding:0 18px 24px}.project-foot a{min-height:44px}}
 </style>
 </head>
@@ -1532,17 +1530,13 @@ function extraHTML(id) {
   if (!extra) return '';
   return `<details class="extra-reading"><summary><span>${HAS_HANDOUTS ? '讲义外补充' : '延伸阅读'}</span>${esc(extra.title)}</summary><p>${esc(extra.text)}${HAS_HANDOUTS && extra.handbookNote ? esc(extra.handbookNote) : ''}</p>${HAS_HANDOUTS && extra.handbookPage ? handbookLink(extra.handbookPage) : ''}${authorityLinks(extra.sources)}</details>`;
 }
-function sourceReading(route) {
-  const authority = authorityLinks(route.sources);
-  if (!HAS_HANDOUTS) {
-    return `<section class="side-source source-reading"><div class="note-title">${icon('file-text')}<h2>延伸文献</h2></div>${authority}</section>`;
-  }
+function handoutPreview(route) {
+  if (!HAS_HANDOUTS) return '';
   const doc = SOURCES[route.group], title = GROUPS[route.group].document;
   const ref = route.group + ':' + doc.thumbPage;
   return `<section class="side-source"><div class="note-title">${icon('file-text')}<h2>原讲义</h2></div>
     <a class="sheet-preview" href="${esc(resolveRef(ref).url)}" target="_blank" rel="noopener" aria-label="打开${title}"><img src="${doc.thumb}" alt="${title}的表格局部"></a>
-    <div class="sheet-caption">${sourceLink(ref,title)}<span>P.${doc.thumbPage}</span></div>
-    <details class="official-reading"><summary>权威出处</summary>${authority}</details></section>`;
+    <div class="sheet-caption">${sourceLink(ref,title)}<span>P.${doc.thumbPage}</span></div></section>`;
 }
 function timelineHTML(route) {
   const stations = route.steps.map(s => {
@@ -1567,7 +1561,7 @@ function timelineHTML(route) {
       <ol class="timeline ${saved.compact ? 'cues-only' : ''}">${stations}</ol>${extraHTML(route.id)}
     </section><aside class="reading-side"><section class="reader-note"><div class="note-title">${icon('columns-2')}<h2>最容易混的两处</h2></div>
       <dl class="pair-def">${pairRows(route)}</dl></section>
-      ${sourceReading(route)}</aside></div>`;
+      ${handoutPreview(route)}</aside></div>`;
 }
 function readFooter(route) {
   const index = readingOrder.indexOf(route);
